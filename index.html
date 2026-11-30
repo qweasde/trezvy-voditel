@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трезвый водитель — доставим вас и ваш автомобиль домой</title>
+<meta name="description" content="Вызов трезвого водителя 24/7. Подача от 15 минут, фиксированные цены, опытные водители со стажем от 10 лет.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* === TOKENS === */
+:root{
+  --bg:#050505;
+  --fg:#ffffff;
+  --muted:#cfcfcf;
+  --glass:rgba(255,255,255,.06);
+  --glass-strong:rgba(255,255,255,.10);
+  --border:rgba(255,255,255,.14);
+  --border-strong:rgba(255,255,255,.28);
+  --shadow:0 30px 60px -20px rgba(0,0,0,.8), 0 12px 24px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  --shadow-lift:0 40px 80px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.2);
+  --radius:24px;
+  --radius-sm:14px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-out:cubic-bezier(.23,1,.32,1);      /* сильный ease-out для UI */
+  --ease-in-out:cubic-bezier(.77,0,.175,1);  /* перемещение по экрану */
+  --ease-drawer:cubic-bezier(.32,.72,0,1);   /* выезжающие панели */
+  --font-display:"Unbounded",system-ui,sans-serif;
+  --font-body:"Manrope",system-ui,sans-serif;
+}
+
+/* === ПАЛИТРЫ (временно: переключатель внизу экрана) ===
+   --accent — кнопки заказа, телефон, цены; --on-accent — текст на акценте (контраст ≥ 9:1) */
+:root{
+  --accent:#ffffff; --on-accent:#000000;
+  --bg-1:#1c1c1c; --bg-2:#0a0a0a;          /* радиальный градиент фона */
+  --orb-1:#ffffff; --orb-2:#8a8a8a;        /* размытые световые пятна */
+}
+:root[data-palette="taxi"]{      --bg:#0b0b0c; --bg-1:#221c08; --bg-2:#0e0e0f; --accent:#ffc400; --on-accent:#111111; --orb-1:#ffc400; --orb-2:#6b5a1a}
+:root[data-palette="navy"]{      --bg:#0a1020; --bg-1:#1c2a4d; --bg-2:#0d1428; --accent:#ffb547; --on-accent:#1a1204; --orb-1:#4a6fc4; --orb-2:#ffb547}
+:root[data-palette="emerald"]{   --bg:#07130f; --bg-1:#133d2e; --bg-2:#0a1a14; --accent:#2ee6a0; --on-accent:#04140d; --orb-1:#2ee6a0; --orb-2:#1d5c46}
+:root[data-palette="electric"]{  --bg:#0e0f12; --bg-1:#1a2342; --bg-2:#101218; --accent:#4c8dff; --on-accent:#0e0f12; --orb-1:#4c8dff; --orb-2:#2a3a66}
+:root[data-palette="espresso"]{  --bg:#14110f; --bg-1:#30251a; --bg-2:#18140f; --accent:#e0b36e; --on-accent:#1a140c; --orb-1:#e0b36e; --orb-2:#5c4630}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:var(--font-body);font-size:18px;line-height:1.65;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+body,.bg,.orb,.btn-primary,.price.featured,.logo-mark{transition-property:background-color,background,color,box-shadow,transform;transition-duration:.35s}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:8px}
+.container{width:min(1200px,100% - 32px);margin-inline:auto}
+
+/* === BACKGROUND ATMOSPHERE === */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg{background:radial-gradient(120% 80% at 80% 0%,var(--bg-1) 0%,var(--bg-2) 45%,var(--bg) 100%)}
+.bg::before{ /* film grain instead of grid */
+  content:"";position:absolute;inset:-50%;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 18s ease-in-out infinite}
+.orb.o1{width:520px;height:520px;background:var(--orb-1);top:-200px;right:-120px;opacity:.16}
+.orb.o2{width:420px;height:420px;background:var(--orb-2);bottom:-160px;left:-140px;opacity:.22;animation-delay:-6s}
+.orb.o3{width:260px;height:260px;background:var(--orb-1);top:45%;left:55%;opacity:.07;animation-delay:-12s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+
+/* === GLASS PRIMITIVE === */
+.glass{
+  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+}
+
+/* === BUTTONS === */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:58px;padding:0 30px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;font-size:18px;cursor:pointer;white-space:nowrap;
+  transition:transform 160ms var(--ease-out),box-shadow .25s ease,background .25s ease;
+}
+.btn:active{transform:scale(.97)} /* отклик на нажатие — работает и на тач-экранах */
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 10px 30px -8px color-mix(in srgb,var(--accent) 45%,transparent)}
+.btn-ghost{background:var(--glass);border-color:var(--border-strong);backdrop-filter:blur(12px)}
+@media (hover:hover) and (pointer:fine){ /* на тач-экранах hover «залипает» после тапа */
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px -10px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .btn-ghost:hover{background:var(--glass-strong);transform:translateY(-2px)}
+  .btn:hover:active{transform:scale(.97)}
+}
+.btn svg{width:18px;height:18px}
+
+/* === NAV === */
+.nav{position:fixed;top:16px;left:0;right:0;z-index:50}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 10px 10px 22px;border-radius:999px}
+.logo{font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.logo-mark svg{width:16px;height:16px}
+.nav-links{display:flex;gap:28px;font-size:17px;color:var(--muted)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--fg)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-phone{font-weight:800;font-size:18px;color:var(--accent)}
+.nav .btn{min-height:48px;padding:0 22px;font-size:16px}
+
+/* === HERO === */
+.hero{min-height:100vh;display:grid;align-items:center;padding:140px 0 80px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font-size:16px;color:var(--muted);margin-bottom:28px}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(40px,6.4vw,84px);line-height:1.05;letter-spacing:-.015em;margin-bottom:24px;text-wrap:balance}
+h1 .outline{color:var(--fg)} /* контурный текст плохо читается — делаем сплошным */
+.lead{font-size:clamp(19px,1.8vw,22px);color:var(--muted);max-width:540px;margin-bottom:36px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:48px}
+.stats{display:flex;gap:40px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.stat span{font-size:16px;color:var(--muted)}
+
+/* hero card — quick estimate */
+.quick{padding:28px;position:relative}
+.quick::after{ /* glossy highlight */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%);
+}
+.quick h2{font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:6px}
+.quick p.sub{color:var(--muted);font-size:16px;margin-bottom:22px}
+.route{position:relative;display:grid;gap:10px;margin-bottom:18px}
+.route::before{content:"";position:absolute;left:21px;top:26px;bottom:26px;border-left:1.5px dashed rgba(255,255,255,.35)}
+.field{position:relative}
+.field label{display:block;font-size:16px;color:var(--muted);margin:0 0 6px 4px;font-weight:600}
+.input{
+  width:100%;min-height:58px;padding:0 16px;border-radius:var(--radius-sm);
+  background:rgba(0,0,0,.35);border:1px solid var(--border);
+  transition:border-color .2s,background .2s;
+}
+.input::placeholder{color:#a8a8a8}
+.input:hover{border-color:var(--border-strong)}
+.input:focus{outline:none;border-color:var(--fg);background:rgba(0,0,0,.55)}
+.with-icon .input{padding-left:44px}
+.with-icon .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;border:2px solid var(--fg);background:var(--bg);z-index:1}
+.with-icon .ico.fill{background:var(--accent);border-color:var(--accent)}
+.quick-total{display:flex;justify-content:space-between;align-items:center;padding:16px 0;margin:6px 0 16px;border-top:1px solid var(--border)}
+.quick-total span{color:var(--muted);font-size:16px}
+.quick-total b{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--accent)}
+.quick .btn{width:100%}
+
+/* === SECTIONS === */
+section{padding:110px 0}
+.eyebrow{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:700}
+h2.title{font-family:var(--font-display);font-weight:600;font-size:clamp(30px,4.2vw,54px);line-height:1.1;letter-spacing:-.01em;max-width:760px;text-wrap:balance}
+.head{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:56px;flex-wrap:wrap}
+.head p{color:var(--muted);max-width:380px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{padding:32px;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+@media (hover:hover) and (pointer:fine){.step:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift)}}
+.step-num{font-family:var(--font-display);font-size:56px;font-weight:800;line-height:1;color:rgba(255,255,255,.85);margin-bottom:28px}
+.step h3{font-size:22px;font-weight:700;margin-bottom:8px}
+.step p{color:var(--muted);font-size:17px}
+
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.price{padding:36px 32px;display:flex;flex-direction:column;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+@media (hover:hover) and (pointer:fine){.price:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift)}}
+.price.featured{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:0 40px 80px -24px color-mix(in srgb,var(--accent) 25%,transparent)}
+.price.featured .p-muted,.price.featured li{color:color-mix(in srgb,var(--on-accent) 78%,var(--accent))}
+.price.featured li::before{background:var(--on-accent)}
+.price.featured .btn-primary{background:var(--on-accent);color:var(--accent);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.price:not(.featured) .amount{color:var(--accent)}
+.badge{align-self:flex-start;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid currentColor;margin-bottom:24px}
+.price h3{font-family:var(--font-display);font-size:22px;font-weight:600;margin-bottom:6px}
+.p-muted{color:var(--muted);font-size:17px;margin-bottom:28px}
+.amount{font-family:var(--font-display);font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.amount small{font-size:18px;font-weight:500;font-family:var(--font-body);letter-spacing:0;opacity:.85}
+.price ul{list-style:none;margin:28px 0 32px;display:grid;gap:12px;flex:1}
+.price li{position:relative;padding-left:22px;font-size:17px;color:var(--muted)}
+.price li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.price .btn{width:100%}
+.extras{margin-top:20px;padding:22px 28px;display:flex;flex-wrap:wrap;gap:12px 36px;font-size:17px;color:var(--muted)}
+.extras b{color:var(--accent);font-weight:700}
+.note{margin-top:14px;font-size:15px;color:#a8a8a8}
+
+/* features bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.feat{padding:30px;display:flex;flex-direction:column;gap:14px;min-height:220px}
+.feat.wide{grid-column:span 2}
+.feat-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--glass-strong);border:1px solid var(--border)}
+.feat-ico svg{width:22px;height:22px}
+.feat h3{font-size:21px;font-weight:700}
+.feat p{color:var(--muted);font-size:17px}
+.feat .big{font-family:var(--font-display);font-size:56px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-top:auto}
+
+/* order form */
+.order-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.order-aside p{color:var(--muted);margin:20px 0 32px;max-width:420px}
+.contact-line{display:flex;align-items:center;gap:14px;padding:18px 20px;margin-bottom:12px;border-radius:var(--radius-sm);transition:transform 160ms var(--ease-out)}
+.contact-line:active{transform:scale(.98)}
+.contact-line svg{width:20px;height:20px;flex:none}
+.contact-line small{display:block;color:var(--muted);font-size:15px}
+.contact-line b{font-size:20px}
+form.order{padding:36px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form.order .field{margin-bottom:16px}
+select.input{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+select.input option{background:#111}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;border-radius:var(--radius-sm);background:rgba(0,0,0,.35);border:1px solid var(--border)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;min-height:52px;display:grid;place-items:center;border-radius:10px;cursor:pointer;font-size:16px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}
+.seg input:checked+label{background:var(--accent);color:var(--on-accent)}
+.seg input:focus-visible+label{outline:2px solid var(--fg);outline-offset:2px}
+.error{display:none;color:#fff;font-size:16px;font-weight:600;margin:6px 0 0 4px}
+.field.invalid .input{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.field.invalid .error{display:block;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.field.invalid .error{opacity:0;transform:translateY(-4px)}}
+.field .input{transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+.form-foot .sum b{display:inline-block}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:24px;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.form-foot .sum span{display:block;font-size:15px;color:var(--muted)}
+.form-foot .sum b{font-family:var(--font-display);font-size:30px;font-weight:600;color:var(--accent)}
+.consent{font-size:14px;color:#a8a8a8;margin-top:16px}
+
+/* faq */
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{padding:0 28px;border-radius:var(--radius-sm)}
+.faq summary{list-style:none;cursor:pointer;padding:24px 0;font-weight:700;font-size:19px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--font-display);font-size:24px;font-weight:400;transition:transform 200ms var(--ease-out)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);padding-bottom:24px;margin-top:-6px;transition:opacity 200ms var(--ease-out)}
+.faq details:not([open]) p{opacity:0}
+/* плавное раскрытие аккордеона (Chrome/Edge 131+; в остальных браузерах — мгновенно, как раньше) */
+:root{interpolate-size:allow-keywords}
+.faq details::details-content{height:0;overflow:hidden;transition:height 200ms var(--ease-out),content-visibility 200ms allow-discrete}
+.faq details[open]::details-content{height:auto}
+
+/* cta band */
+.cta-band{padding:64px;text-align:center;position:relative;overflow:hidden}
+.cta-band h2{margin:0 auto 20px}
+.cta-band p{color:var(--muted);margin-bottom:32px}
+
+footer{padding:40px 0 56px;color:#b0b0b0;font-size:16px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:32px}
+
+/* mobile sticky CTA */
+.sticky-cta{display:none}
+
+/* toast / modal */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity 250ms var(--ease-out),visibility 250ms}
+.modal.open{opacity:1;visibility:visible}
+.modal-card{max-width:440px;width:100%;padding:40px 32px;text-align:center;transform:scale(.96);transition:transform 250ms var(--ease-out)}
+.modal.open .modal-card{transform:none}
+/* галочка «прорисовывается» при успехе; при закрытии сбрасывается, когда модалка уже скрыта */
+.check path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 0s 250ms}
+.modal.open .check path{stroke-dashoffset:0;transition:stroke-dashoffset 400ms var(--ease-out) 150ms}
+.check{width:72px;height:72px;margin:0 auto 24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.check svg{width:34px;height:34px}
+.modal-card h3{font-family:var(--font-display);font-size:24px;font-weight:600;margin-bottom:10px}
+.modal-card p{color:var(--muted);margin-bottom:28px}
+
+/* === 3D DRIVE SCENE (react-three-fiber) === */
+.drive{position:relative;padding:0;height:min(88vh,780px);min-height:540px;overflow:hidden;
+  background:radial-gradient(60% 50% at 65% 55%,#1a1a1a 0%,#0a0a0a 55%,#050505 100%)}
+.drive[hidden]{display:none!important} /* иначе мобильный display:flex перебивает hidden */
+.drive-stage{position:absolute;inset:0}
+.drive-canvas{position:absolute;inset:0;opacity:0;transition:opacity 1.4s var(--ease)}
+.drive.ready .drive-canvas{opacity:1}
+.drive::before,.drive::after{content:"";position:absolute;left:0;right:0;height:140px;z-index:1;pointer-events:none}
+.drive::before{top:0;background:linear-gradient(#050505,transparent)}
+.drive::after{bottom:0;background:linear-gradient(transparent,#050505)}
+.drive-copy{position:absolute;z-index:2;left:0;right:0;bottom:64px;pointer-events:none}
+.drive-card{max-width:500px;padding:30px;pointer-events:auto}
+.drive-card h2.title{font-size:clamp(26px,3.2vw,40px);margin-bottom:14px}
+.drive-card p{color:var(--muted);font-size:17px;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:15px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:rgba(0,0,0,.3)}
+@media (max-width:768px){
+  .drive{height:auto;min-height:0;display:flex;flex-direction:column}
+  /* сцена ниже, плашка наезжает на неё: машина стоит прямо на верхней границе плашки */
+  .drive-stage{position:relative;height:min(46vh,380px);min-height:300px}
+  .drive-copy{position:relative;bottom:auto;margin-top:-28px}
+  .drive-card{padding:24px}
+}
+
+/* === ВРЕМЕННЫЙ ПЕРЕКЛЮЧАТЕЛЬ ПАЛИТР — удалить вместе с кнопкой #palette-btn и скриптом === */
+.palette-btn{position:fixed;left:16px;bottom:16px;z-index:70;display:flex;align-items:center;gap:10px;
+  min-height:48px;padding:0 18px 0 12px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;color:var(--fg);
+  transition:transform 160ms var(--ease-out)}
+.palette-btn:active{transform:scale(.97)}
+.palette-dot{width:24px;height:24px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--border-strong)}
+@media (max-width:768px){.palette-btn{bottom:88px}} /* над мобильной кнопкой заказа */
+
+/* === REVEAL ANIMATION === */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.visible{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+/* === RESPONSIVE === */
+@media (max-width:1024px){
+  .hero-grid,.order-wrap{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .bento{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:768px){
+  section{padding:80px 0}
+  .steps,.prices{grid-template-columns:1fr}
+  .nav-phone{display:none}
+  .grid-2{grid-template-columns:1fr}
+  form.order,.cta-band{padding:28px 20px}
+  .stats{gap:28px}
+  .sticky-cta{display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:60;
+    transition:transform 300ms var(--ease-drawer),opacity 300ms var(--ease-drawer)}
+  .sticky-cta[inert]{transform:translateY(calc(100% + 16px));opacity:0}
+  .sticky-cta .btn{width:100%}
+  footer{padding-bottom:110px}
+}
+@media (max-width:520px){
+  .bento{grid-template-columns:1fr}
+  .feat.wide{grid-column:auto}
+  .nav .btn{padding:0 16px}
+  .hero-actions .btn{flex:1}
+}
+/* Меньше движения — это мягче, а не ноль: оставляем плавные проявления, убираем перемещения */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .orb{animation:none}
+  .reveal{transform:none}
+  .btn,.contact-line,.step,.price,.modal-card,.sticky-cta,.field.invalid .error{transform:none!important}
+  .check path{stroke-dashoffset:0!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- === BACKGROUND === -->
+<div class="bg" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+
+<!-- === NAV === -->
+<header class="nav">
+  <div class="container">
+    <div class="nav-inner glass">
+      <a href="#" class="logo" aria-label="Трезвый водитель — на главную">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10 12H3M14 12h7"/></svg></span>
+        ТРЕЗВЫЙ
+      </a>
+      <nav class="nav-links" aria-label="Основное меню">
+        <a href="#how">Как работает</a>
+        <a href="#prices">Цены</a>
+        <a href="#why">Преимущества</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <div class="nav-right">
+        <a class="nav-phone" href="tel:+78000000000">8 800 000-00-00</a>
+        <a href="#order" class="btn btn-primary">Заказать</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- === HERO === -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1 class="reveal d1">Отдыхайте.<br><span class="outline">Мы за рулём</span></h1>
+      <p class="lead reveal d2">Трезвый водитель приедет, сядет за руль вашего автомобиля и бережно доставит вас и машину домой. Фиксированная цена, без сюрпризов.</p>
+      <div class="hero-actions reveal d3">
+        <a href="#order" class="btn btn-primary">Заказать водителя
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#prices" class="btn btn-ghost">Смотреть цены</a>
+      </div>
+      <div class="stats reveal d4">
+        <div class="stat"><b>15 мин</b><span>средняя подача</span></div>
+        <div class="stat"><b>10+ лет</b><span>стаж водителей</span></div>
+        <div class="stat"><b>4.9 ★</b><span>средняя оценка</span></div>
+      </div>
+    </div>
+
+    <!-- quick estimate card -->
+    <div class="quick glass reveal d2">
+      <h2>Быстрый заказ</h2>
+      <p class="sub">Укажите маршрут — перезвоним за 1 минуту</p>
+      <div class="route">
+        <div class="field with-icon">
+          <span class="ico" aria-hidden="true"></span>
+          <input class="input" id="q-from" placeholder="Откуда забрать" aria-label="Откуда забрать">
+        </div>
+        <div class="field with-icon">
+          <span class="ico fill" aria-hidden="true"></span>
+          <input class="input" id="q-to" placeholder="Куда доставить" aria-label="Куда доставить">
+        </div>
+      </div>
+      <div class="field">
+        <input class="input" id="q-phone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" aria-label="Телефон">
+      </div>
+      <div class="quick-total"><span>Стоимость от</span><b>1 500 ₽</b></div>
+      <button class="btn btn-primary" id="q-btn" type="button">Заказать</button>
+    </div>
+  </div>
+</section>
+
+<!-- === 3D DRIVE SCENE === -->
+<!-- ВРЕМЕННО СКРЫТО: чтобы вернуть сцену, удалите атрибут hidden ниже -->
+<section class="drive" id="drive" aria-labelledby="drive-title" hidden>
+  <div class="drive-stage" aria-hidden="true"><div class="drive-canvas" id="drive-canvas"></div></div>
+  <div class="drive-copy">
+    <div class="container">
+      <div class="drive-card glass reveal">
+        <div class="eyebrow">Ночной город</div>
+        <h2 class="title" id="drive-title">Машина едет домой. Вы — отдыхаете</h2>
+        <p>Плавная езда без резких манёвров, строго по ПДД. Каждая поездка застрахована на 1 000 000 ₽.</p>
+        <div class="chips"><span class="chip">Без превышений</span><span class="chip">Бережно</span><span class="chip">24/7</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- === HOW IT WORKS === -->
+<section id="how">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="eyebrow reveal">Как это работает</div>
+        <h2 class="title reveal d1">Три шага — и вы дома</h2>
+      </div>
+      <p class="reveal d2">Водитель приезжает к вам на такси или самокате, садится за руль вашего автомобиля и везёт по указанному адресу.</p>
+    </div>
+    <div class="steps">
+      <article class="step glass reveal">
+        <div class="step-num">01</div>
+        <h3>Оставьте заявку</h3>
+        <p>Через форму на сайте или по телефону. Назовите адрес, марку авто и тип коробки передач.</p>
+      </article>
+      <article class="step glass reveal d1">
+        <div class="step-num">02</div>
+        <h3>Водитель приедет</h3>
+        <p>В среднем через 15 минут. Пришлём имя, фото и номер водителя в SMS.</p>
+      </article>
+      <article class="step glass reveal d2">
+        <div class="step-num">03</div>
+        <h3>Доставим домой</h3>
+        <p>Аккуратно, по правилам. Оплата наличными, картой или переводом по факту.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- === PRICING === -->
+<section id="prices">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="eyebrow reveal">Тарифы</div>
+        <h2 class="title reveal d1">Честные фиксированные цены</h2>
+      </div>
+      <p class="reveal d2">Стоимость считается до поездки и не меняется в пути. Ожидание первые 15 минут — бесплатно.</p>
+    </div>
+    <div class="prices">
+      <article class="price glass reveal">
+        <h3>Город</h3>
+        <p class="p-muted">Поездки в пределах города</p>
+        <div class="amount">1 500 ₽ <small>/ до 1 часа</small></div>
+        <ul>
+          <li>Подача от 15 минут</li>
+          <li>Каждый следующий час — 900 ₽</li>
+          <li>Механика и автомат</li>
+          <li>Бесплатное ожидание 15 мин</li>
+        </ul>
+        <a href="#order" class="btn btn-ghost" data-tariff="city">Заказать</a>
+      </article>
+      <article class="price glass featured reveal d1">
+        <span class="badge">Популярный</span>
+        <h3>Ночь</h3>
+        <p class="p-muted">С 22:00 до 06:00, после праздников</p>
+        <div class="amount">1 900 ₽ <small>/ до 1 часа</small></div>
+        <ul>
+          <li>Приоритетная подача</li>
+          <li>Каждый следующий час — 1 100 ₽</li>
+          <li>Водители премиум-класса</li>
+          <li>Бесплатное ожидание 30 мин</li>
+        </ul>
+        <a href="#order" class="btn btn-primary" data-tariff="night">Заказать</a>
+      </article>
+      <article class="price glass reveal d2">
+        <h3>Межгород</h3>
+        <p class="p-muted">Поездки за пределы города</p>
+        <div class="amount">35 ₽ <small>/ км</small></div>
+        <ul>
+          <li>Минимальный заказ — 3 000 ₽</li>
+          <li>Возврат водителя включён</li>
+          <li>Дальние поездки от 500 км</li>
+          <li>Предзаказ на дату и время</li>
+        </ul>
+        <a href="#order" class="btn btn-ghost" data-tariff="intercity">Заказать</a>
+      </article>
+    </div>
+    <div class="extras glass reveal">
+      <span>Ожидание сверх нормы — <b>15 ₽/мин</b></span>
+      <span>Перегон авто без пассажира — <b>от 1 200 ₽</b></span>
+      <span>Предзаказ — <b>бесплатно</b></span>
+    </div>
+    <p class="note">* Цены условные и приведены для примера.</p>
+  </div>
+</section>
+
+<!-- === WHY US (BENTO) === -->
+<section id="why">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="eyebrow reveal">Почему мы</div>
+        <h2 class="title reveal d1">Ваш автомобиль в надёжных руках</h2>
+      </div>
+    </div>
+    <div class="bento">
+      <article class="feat glass wide reveal">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Страхование ответственности</h3>
+        <p>Каждая поездка застрахована. Если что-то пойдёт не так — компенсируем ущерб до 1 000 000 ₽.</p>
+        <div class="big">1 млн ₽</div>
+      </article>
+      <article class="feat glass reveal d1">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <h3>Проверенные водители</h3>
+        <p>Стаж от 10 лет, проверка документов и тест-драйв перед допуском.</p>
+      </article>
+      <article class="feat glass reveal d2">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Круглосуточно</h3>
+        <p>Работаем 24/7, включая праздники и выходные.</p>
+      </article>
+      <article class="feat glass reveal">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+        <h3>Любая оплата</h3>
+        <p>Наличные, карта, СБП или безнал для юрлиц.</p>
+      </article>
+      <article class="feat glass reveal d1">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1-4h6l1 4"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
+        <h3>Любой автомобиль</h3>
+        <p>Механика, автомат, премиум и коммерческий транспорт.</p>
+      </article>
+      <article class="feat glass wide reveal d2">
+        <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 16.8 5.8 20.3l1.6-6.8L2.2 8.9l6.9-.6z"/></svg></div>
+        <h3>Более 25 000 поездок</h3>
+        <p>Нам доверяют корпоративные клиенты, рестораны и тысячи частных автовладельцев.</p>
+        <div class="big">25 000+</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- === ORDER FORM === -->
+<section id="order">
+  <div class="container order-wrap">
+    <div class="order-aside">
+      <div class="eyebrow reveal">Заказ</div>
+      <h2 class="title reveal d1">Вызвать трезвого водителя</h2>
+      <p class="reveal d2">Заполните форму — оператор перезвонит в течение минуты, уточнит детали и назовёт точное время подачи.</p>
+      <a href="tel:+78000000000" class="contact-line glass reveal d2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+        <div><small>Позвонить</small><b>8 800 000-00-00</b></div>
+      </a>
+      <a href="#" class="contact-line glass reveal d3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l5-5"/></svg>
+        <div><small>Написать в мессенджер</small><b>@trezvy_driver</b></div>
+      </a>
+    </div>
+
+    <form class="order glass reveal d1" id="order-form" novalidate>
+      <div class="grid-2">
+        <div class="field">
+          <label for="f-name">Ваше имя</label>
+          <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Иван">
+          <div class="error">Укажите имя</div>
+        </div>
+        <div class="field">
+          <label for="f-phone">Телефон *</label>
+          <input class="input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required>
+          <div class="error">Введите номер полностью</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-from">Откуда забрать *</label>
+        <input class="input" id="f-from" name="from" placeholder="Улица, дом, заведение" required>
+        <div class="error">Укажите адрес подачи</div>
+      </div>
+      <div class="field">
+        <label for="f-to">Куда доставить</label>
+        <input class="input" id="f-to" name="to" placeholder="Улица, дом">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="f-tariff">Тариф</label>
+          <select class="input" id="f-tariff" name="tariff">
+            <option value="city" data-price="1500">Город — от 1 500 ₽</option>
+            <option value="night" data-price="1900">Ночь — от 1 900 ₽</option>
+            <option value="intercity" data-price="3000">Межгород — от 3 000 ₽</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-time">Когда подать</label>
+          <select class="input" id="f-time" name="time">
+            <option>Как можно скорее</option>
+            <option>Через 30 минут</option>
+            <option>Через 1 час</option>
+            <option>Предзаказ на время</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label id="gear-label">Коробка передач</label>
+        <div class="seg" role="radiogroup" aria-labelledby="gear-label">
+          <input type="radio" name="gear" id="g-auto" value="auto" checked><label for="g-auto">Автомат</label>
+          <input type="radio" name="gear" id="g-man" value="manual"><label for="g-man">Механика</label>
+          <input type="radio" name="gear" id="g-robot" value="robot"><label for="g-robot">Робот</label>
+        </div>
+      </div>
+      <div class="form-foot">
+        <div class="sum"><span>Стоимость от</span><b id="sum">1 500 ₽</b></div>
+        <button class="btn btn-primary" type="submit">Заказать водителя
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <p class="consent">Нажимая «Заказать», вы соглашаетесь с обработкой персональных данных.</p>
+    </form>
+  </div>
+</section>
+
+<!-- === FAQ === -->
+<section id="faq">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="eyebrow reveal">FAQ</div>
+        <h2 class="title reveal d1">Частые вопросы</h2>
+      </div>
+    </div>
+    <div class="faq">
+      <details class="glass reveal"><summary>Как водитель добирается до меня?</summary><p>На такси, общественном транспорте или электросамокате — это уже включено в стоимость.</p></details>
+      <details class="glass reveal d1"><summary>Что, если автомобиль пострадает?</summary><p>Ответственность водителя застрахована. Ущерб компенсируется по договору страхования.</p></details>
+      <details class="glass reveal d2"><summary>Можно ли заказать заранее?</summary><p>Да, оформите предзаказ на нужную дату и время — это бесплатно.</p></details>
+      <details class="glass reveal d3"><summary>Водитель может развезти моих друзей?</summary><p>Да, можно добавить промежуточные остановки. Каждая остановка — бесплатно до 5 минут.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- === CTA BAND === -->
+<section style="padding-top:0">
+  <div class="container">
+    <div class="cta-band glass reveal">
+      <h2 class="title">Не садитесь за руль.<br>Мы приедем.</h2>
+      <p>Подача в среднем за 15 минут в любой район города</p>
+      <a href="#order" class="btn btn-primary">Заказать трезвого водителя</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <span>© 2026 Трезвый водитель</span>
+    <span>Работаем 24/7 · 8 800 000-00-00</span>
+    <!-- строка об авторе 3D-модели убрана, пока сцена скрыта; вернуть вместе со сценой:
+         3D-модель: Car Concept © 2024 Darmstadt Graphics Group (Eric Chadwick), CC BY 4.0 -->
+  </div>
+</footer>
+
+<!-- ВРЕМЕННО: переключатель палитр -->
+<button class="palette-btn glass" id="palette-btn" type="button" aria-live="polite"><span class="palette-dot" aria-hidden="true"></span><span id="palette-name">Палитра: ЧБ</span></button>
+
+<!-- mobile sticky CTA -->
+<div class="sticky-cta" inert><a href="#order" class="btn btn-primary">Заказать водителя</a></div>
+
+<!-- success modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal-card glass">
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" pathLength="1"/></svg></div>
+    <h3 id="m-title">Заявка принята</h3>
+    <p>Оператор перезвонит вам в течение минуты, чтобы подтвердить заказ.</p>
+    <button class="btn btn-primary" id="m-close" type="button">Хорошо</button>
+  </div>
+</div>
+
+<script>
+/* === ВРЕМЕННО: переключатель палитр (выбор запоминается в браузере) === */
+(() => {
+  const P = [['bw','ЧБ'],['taxi','Ночное такси'],['navy','Синий + янтарь'],['emerald','Изумрудный'],['electric','Графит + электрик'],['espresso','Эспрессо + шампань']];
+  const btn = document.getElementById('palette-btn'), name = document.getElementById('palette-name');
+  let i = 0;
+  try { i = Math.max(0, P.findIndex(p => p[0] === localStorage.getItem('palette'))); } catch {}
+  const apply = () => {
+    const [id, label] = P[i];
+    if (id === 'bw') document.documentElement.removeAttribute('data-palette'); else document.documentElement.dataset.palette = id;
+    name.textContent = `Палитра: ${label} (${i + 1}/${P.length})`;
+    try { localStorage.setItem('palette', id); } catch {}
+  };
+  btn.addEventListener('click', () => { i = (i + 1) % P.length; apply(); });
+  apply();
+})();
+
+/* === SCROLL REVEAL === */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* === PHONE MASK === */
+function mask(el){
+  el.addEventListener('input',()=>{
+    let d=el.value.replace(/\D/g,'');
+    if(d.startsWith('8'))d='7'+d.slice(1);
+    if(!d.startsWith('7'))d='7'+d;
+    d=d.slice(0,11);
+    let r='+7';
+    if(d.length>1)r+=' ('+d.slice(1,4);
+    if(d.length>=4)r+=')';
+    if(d.length>4)r+=' '+d.slice(4,7);
+    if(d.length>7)r+='-'+d.slice(7,9);
+    if(d.length>9)r+='-'+d.slice(9,11);
+    el.value=d.length>1?r:'';
+  });
+}
+document.querySelectorAll('input[type=tel]').forEach(mask);
+const phoneOk=v=>v.replace(/\D/g,'').length===11;
+
+/* === PRICE SUMMARY === */
+const tariff=document.getElementById('f-tariff'),sum=document.getElementById('sum');
+const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const upd=()=>{
+  const next=fmt(+tariff.selectedOptions[0].dataset.price);
+  if(sum.textContent===next)return;
+  sum.textContent=next;
+  // новая сумма мягко «въезжает», чтобы смена цены была заметна
+  sum.animate(reduceMotion.matches
+      ?[{opacity:0},{opacity:1}]
+      :[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+    {duration:200,easing:'cubic-bezier(.23,1,.32,1)'});
+};
+tariff.addEventListener('change',upd);
+document.querySelectorAll('[data-tariff]').forEach(b=>b.addEventListener('click',()=>{tariff.value=b.dataset.tariff;upd()}));
+
+/* === MODAL === */
+const modal=document.getElementById('modal'),mClose=document.getElementById('m-close');
+let lastFocus;
+function openModal(){lastFocus=document.activeElement;modal.classList.add('open');mClose.focus()}
+function closeModal(){modal.classList.remove('open');lastFocus&&lastFocus.focus()}
+mClose.addEventListener('click',closeModal);
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+
+/* === ORDER FORM VALIDATION === */
+const form=document.getElementById('order-form');
+function check(id,ok){const f=document.getElementById(id).closest('.field');f.classList.toggle('invalid',!ok);return ok}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const a=check('f-phone',phoneOk(form.phone.value));
+  const b=check('f-from',form.from.value.trim().length>2);
+  if(!(a&&b)){form.querySelector('.invalid .input').focus();return}
+  // TODO: отправка заявки на сервер / в CRM
+  form.reset();upd();openModal();
+});
+form.querySelectorAll('.input').forEach(i=>i.addEventListener('input',()=>i.closest('.field').classList.remove('invalid')));
+
+/* === MOBILE STICKY CTA: выезжает, когда кнопки первого экрана ушли из вида; прячется у формы заказа === */
+const sticky=document.querySelector('.sticky-cta');
+const seen={hero:true,order:false};
+const watch=(el,key)=>new IntersectionObserver(([e])=>{seen[key]=e.isIntersecting;sticky.inert=seen.hero||seen.order}).observe(el);
+watch(document.querySelector('.hero-actions'),'hero');
+watch(document.getElementById('order'),'order');
+
+/* === QUICK ORDER (hero) === */
+document.getElementById('q-btn').addEventListener('click',()=>{
+  const p=document.getElementById('q-phone');
+  if(!phoneOk(p.value)){
+    // переносим данные в основную форму
+    document.getElementById('f-from').value=document.getElementById('q-from').value;
+    document.getElementById('f-to').value=document.getElementById('q-to').value;
+    document.getElementById('order').scrollIntoView({behavior:'smooth'});
+    setTimeout(()=>document.getElementById('f-phone').focus({preventScroll:true}),600);
+    return;
+  }
+  openModal();
+});
+</script>
+
+<!-- === 3D DRIVE SCENE: react-three-fiber + drei, без сборки (ESM через importmap) === -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.3.1?target=es2022",
+    "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime?target=es2022",
+    "react-dom": "https://esm.sh/react-dom@19.3.1?external=react&target=es2022",
+    "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?external=react&target=es2022",
+    "three": "https://esm.sh/three@0.187.0?target=es2022",
+    "three/examples/jsm/postprocessing/Pass.js": "https://esm.sh/three@0.187.0/examples/jsm/postprocessing/Pass.js?target=es2022",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@9.8.2?external=react,react-dom,three&target=es2022",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@10.7.9?external=react,react-dom,three,@react-three/fiber&target=es2022",
+    "postprocessing": "https://esm.sh/postprocessing@6.39.6?external=three&target=es2022",
+    "@react-three/postprocessing": "https://esm.sh/@react-three/postprocessing@3.2.2?external=react,react-dom,three,@react-three/fiber,postprocessing&target=es2022",
+    "htm": "https://esm.sh/htm@3.1.1?target=es2022"
+  }
+}
+</script>
+<script type="module">
+const section = document.getElementById('drive');
+const mountEl = document.getElementById('drive-canvas');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasWebGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
+
+// Указатель для параллакса камеры (мутируем объект — без setState, см. R3F «Performance pitfalls»)
+const pointer = { x: 0, y: 0 };
+addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = -(e.clientY / innerHeight) * 2 + 1; }, { passive: true });
+
+// Ленивая загрузка: библиотеки грузятся, только когда секция подъезжает к экрану; вне экрана рендер на паузе
+let started = false, setActive = () => {};
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting && !started && hasWebGL()) { started = true; start().catch(err => console.warn('3D-сцена отключена:', err)); }
+  setActive(e.isIntersecting);
+}, { rootMargin: '300px 0px' }).observe(section);
+
+async function start() {
+  const [React, { createRoot }, THREE, { Canvas, useFrame }, { Environment, Lightformer, MeshReflectorMaterial, RoundedBox, ContactShadows, useGLTF, useTexture },
+         { EffectComposer, N8AO, Bloom, Vignette, ToneMapping }, { ToneMappingMode }, { default: htm }] =
+    await Promise.all([import('react'), import('react-dom/client'), import('three'), import('@react-three/fiber'), import('@react-three/drei'),
+                       import('@react-three/postprocessing'), import('postprocessing'), import('htm')]);
+  const { useRef, useEffect, useMemo, Suspense } = React;
+  const html = htm.bind(React.createElement);
+
+  // Реалистичная модель: «Car Concept» © 2024 Darmstadt Graphics Group (Eric Chadwick), CC BY 4.0.
+  // Сжата gltf-transform (meshopt + WebP): 11.8 МБ → 2.6 МБ. Начинаем качать сразу, параллельно с остальным.
+  const CAR_URL = new URL('models/car.glb', location.href).href;
+  useGLTF.preload(CAR_URL);
+  // HDRI «Shanghai Bund» (Greg Zaal, Poly Haven, CC0) — ночной город для отражений; уменьшен до 512×256
+  // и обесцвечен под монохромный сайт (иначе неон набережной даёт цветные пятна на белом лаке).
+  const HDR_URL = new URL('textures/night_city.hdr', location.href).href;
+  // Асфальт «asphalt_track» (Poly Haven, CC0): карты нормалей и шероховатости, 512 px.
+  const ASPHALT = ['textures/asphalt_normal.jpg', 'textures/asphalt_rough.jpg'].map(p => new URL(p, location.href).href);
+  const markReady = () => requestAnimationFrame(() => section.classList.add('ready'));
+
+  const SPEED = reduceMotion ? 0 : 16;   // скорость «мира», ед./сек
+  const WRAP = 36;                       // за этой точкой объекты возвращаются в начало трассы
+  const LANE = 1.6;                      // правая полоса
+  const mobile = innerWidth < 768;
+  const { damp } = THREE.MathUtils;
+
+  // Общие геометрии и материалы — создаются один раз
+  const geo = {
+    dash: new THREE.PlaneGeometry(0.14, 2.2),
+    edge: new THREE.PlaneGeometry(0.1, 140),
+    pole: new THREE.CylinderGeometry(0.06, 0.08, 5, 12),
+    arm: new THREE.BoxGeometry(1.6, 0.08, 0.08),
+    head: new THREE.BoxGeometry(0.8, 0.06, 0.28),
+  };
+  const mat = {
+    line: new THREE.MeshBasicMaterial({ color: '#cfcfcf' }),
+    metal: new THREE.MeshStandardMaterial({ color: '#1a1a1a', metalness: 0.9, roughness: 0.4 }),
+    // яркость выше 1 — эти плафоны «светятся» через Bloom (порог свечения = 1)
+    lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.6, 5), toneMapped: false }),
+    headlight: new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 8, 8), toneMapped: false }),
+  };
+
+  // Ловит ошибку загрузки ассета (например, при открытии страницы с диска) и показывает запасной вариант
+  class Boundary extends React.Component {
+    state = { failed: false };
+    static getDerivedStateFromError() { return { failed: true }; }
+    componentDidCatch(err) { console.warn(`3D: «${this.props.name}» не загрузился, использую запасной вариант`, err); }
+    render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  }
+
+  // Объекты, «проезжающие» мимо машины: разметка и фонари. Двигаем мутацией в useFrame с delta.
+  function Scroller({ count, spacing, render }) {
+    const refs = useRef([]);
+    useFrame((_, dt) => {
+      const d = SPEED * dt;
+      for (const g of refs.current) { if (!g) continue; g.position.z += d; if (g.position.z > WRAP) g.position.z -= count * spacing; }
+    });
+    return Array.from({ length: count }, (_, i) =>
+      html`<group key=${i} ref=${el => (refs.current[i] = el)} position=${[0, 0, WRAP - (i + 1) * spacing]}>${render(i)}</group>`);
+  }
+  const Dash = () => html`<mesh geometry=${geo.dash} material=${mat.line} rotation-x=${-Math.PI / 2} position-y=${0.012} />`;
+  const LampPair = () => [-1, 1].map(s => html`
+    <group key=${s}>
+      <mesh geometry=${geo.pole} material=${mat.metal} position=${[s * 4.6, 2.5, 0]} />
+      <mesh geometry=${geo.arm} material=${mat.metal} position=${[s * 3.8, 5, 0]} />
+      <mesh geometry=${geo.head} material=${mat.lamp} position=${[s * 3.3, 4.94, 0]} />
+    </group>`);
+
+  // Мокрый асфальт с размытыми отражениями (drei MeshReflectorMaterial).
+  // С текстурами отражения «рвутся» на неровностях, как на настоящей дороге; текстура едет вместе с миром.
+  const TILE = 4; // метров на один повтор текстуры
+  function RoadSurface({ maps }) {
+    useFrame((_, dt) => { if (maps) for (const t of maps) t.offset.y += SPEED * dt / TILE; });
+    const [normalMap, roughnessMap] = maps || [];
+    return html`<mesh rotation-x=${-Math.PI / 2}>
+      <planeGeometry args=${[60, 140]} />
+      <${MeshReflectorMaterial} blur=${[400, 120]} resolution=${mobile ? 256 : 1024} mixBlur=${1} mixStrength=${maps ? 26 : 40}
+        mixContrast=${1.1} roughness=${1} depthScale=${1.2} minDepthThreshold=${0.4} maxDepthThreshold=${1.4}
+        color="#0b0b0b" metalness=${0.35} envMapIntensity=${0.15} normalMap=${normalMap} normalScale=${[0.6, 0.6]} roughnessMap=${roughnessMap}
+        distortionMap=${roughnessMap} distortion=${maps ? 0.35 : 0} />
+    </mesh>`;
+  }
+  function TexturedRoad() {
+    const maps = useTexture(ASPHALT);
+    useMemo(() => maps.forEach(t => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60 / TILE, 140 / TILE);
+      t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
+    }), [maps]);
+    return html`<${RoadSurface} maps=${maps} />`;
+  }
+  function Road() {
+    return html`<group>
+      <${Boundary} name="асфальт" fallback=${html`<${RoadSurface} />`}><${TexturedRoad} /><//>
+      ${[-3.6, 3.6].map(x => html`<mesh key=${x} geometry=${geo.edge} material=${mat.line} rotation-x=${-Math.PI / 2} position=${[x, 0.012, 0]} />`)}
+    </group>`;
+  }
+
+  // Лёгкое покачивание кузова и дрейф внутри полосы — общее для обеих версий машины
+  function useSway(ref) {
+    useFrame(s => {
+      if (reduceMotion) return;
+      const t = s.clock.elapsedTime, g = ref.current;
+      g.position.x = LANE + Math.sin(t * 0.35) * 0.18;
+      g.position.y = Math.sin(t * 11) * 0.008;
+      g.rotation.y = Math.cos(t * 0.35) * 0.02;
+      g.rotation.z = Math.sin(t * 0.35 + 1) * 0.01;
+    });
+  }
+
+  // Луч фар на асфальт перед машиной
+  function Headlamp() {
+    const light = useRef(), target = useRef();
+    useEffect(() => { light.current.target = target.current; }, []);
+    return html`
+      <spotLight ref=${light} position=${[0, 0.7, -2.3]} angle=${0.45} penumbra=${0.8} intensity=${120} distance=${22} decay=${1.4} />
+      <object3D ref=${target} position=${[0, 0, -14]} />`;
+  }
+
+  // Модель из GLB: перекрашиваем лак в монохром сайта, прячем номер с чужим логотипом, крутим колёса
+  function CarModel() {
+    const { scene, nodes, materials } = useGLTF(CAR_URL);
+    const wheels = useMemo(() => {
+      const paint = (name, color, metalness, roughness, clearcoat = 1, flakes = null) => {
+        const m = materials[name]; if (!m) return;
+        m.color.set(color); m.metalness = metalness; m.roughness = roughness;
+        if ('clearcoat' in m) { m.clearcoat = clearcoat; m.clearcoatRoughness = 0.02; }
+        if ('iridescence' in m) m.iridescence = 0;   // в модели включены «радужные» переливы — на белом выглядит как пятна бензина
+        if (flakes !== null && m.normalScale) m.normalScale.setScalar(flakes);
+      };
+      // Белый лак: непрозрачная белая база (почти не металл) + прозрачный лаковый слой с чёткими бликами.
+      // Мелкие «блёстки» из карты нормалей приглушаем — на белом они выглядят как шум.
+      paint('Paint 1 Carmine', '#ecebe7', 0.05, 0.38, 1, 0.15);
+      paint('Paint 2 Carmine', '#ecebe7', 0.05, 0.38, 1, 0.15);
+      paint('Rim1', '#111111', 0.85, 0.28, 0.8);          // диски — глянцево-чёрный металл
+      paint('Rim2', '#070707', 0.6, 0.45, 0);             // внутренние спицы чуть матовее — даёт глубину
+      paint('Brake', '#c8101b', 0.15, 0.4, 1);            // суппорты — красная эмаль
+      if (materials.Brake) { materials.Brake.emissive.set('#c8101b'); materials.Brake.emissiveIntensity = 0.25; } // в тени арки красный иначе теряется
+      for (const n of ['Tireside', 'Tiretread']) if (materials[n]) { materials[n].color.set('#1a1a1a'); materials[n].roughness = 0.85; }
+      // Фары и стоп-сигналы — ярче порога свечения, чтобы их подхватил Bloom
+      if (materials.Headlight) { materials.Headlight.emissive?.set('#ffffff'); materials.Headlight.emissiveIntensity = 6; materials.Headlight.toneMapped = false; }
+      if (materials.Brakelight) { materials.Brakelight.emissive?.set('#ff1a1a'); materials.Brakelight.emissiveIntensity = 4; materials.Brakelight.toneMapped = false; }
+      if (materials.Glass) { materials.Glass.color?.set('#202428'); }
+      materials['Interior 3 Carmine']?.color.set('#2e2e2e');
+      scene.traverse(o => { if (o.isMesh && o.material?.envMapIntensity !== undefined) o.material.envMapIntensity = 1.2; });
+      if (nodes['License Plate']) nodes['License Plate'].visible = false;
+      const root = nodes.BodyUnderside;
+      return ['WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR'].map(n => nodes[n]).filter(Boolean).map(w => {
+        const pad = w.children.find(c => c.name.includes('BrakePad'));
+        if (pad) root.attach(pad);             // суппорт не должен крутиться вместе с диском
+        // в модели передние колёса вывернуты на 30° — едем прямо, поэтому выравниваем (с суппортами)
+        if (w.name.startsWith('WheelFront')) {
+          const straight = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6);
+          w.quaternion.premultiply(straight);
+          if (pad) { pad.position.sub(w.position).applyQuaternion(straight).add(w.position); pad.quaternion.premultiply(straight); }
+        }
+        return w;
+      });
+    }, [scene]);
+    useEffect(markReady, []);
+    // Каждое колесо вращается вокруг собственной оси (локальная x); радиус шины ≈ 0.384
+    const q = useMemo(() => new THREE.Quaternion(), []), axle = useMemo(() => new THREE.Vector3(1, 0, 0), []);
+    useFrame((_, dt) => {
+      if (!SPEED) return;
+      q.setFromAxisAngle(axle, SPEED * dt / 0.384);
+      for (const w of wheels) w.quaternion.multiply(q);
+    });
+    return html`<primitive object=${scene} rotation-y=${Math.PI} />`;  // у модели перед смотрит в +z, разворачиваем к камере
+  }
+
+  function RealCar() {
+    const car = useRef();
+    useSway(car);
+    return html`<group ref=${car} position=${[LANE, 0, 0]}>
+      <${CarModel} />
+      <${Headlamp} />
+      <${ContactShadows} position-y=${0.01} scale=${[3.2, 5.8]} blur=${2} far=${1.2} opacity=${0.95} resolution=${512} />
+    </group>`;
+  }
+
+  // Если модель не загрузилась (например, страница открыта с диска через file://) — показываем упрощённую машину
+  class CarBoundary extends React.Component {
+    state = { failed: false };
+    static getDerivedStateFromError() { return { failed: true }; }
+    componentDidCatch(err) { console.warn('Модель машины не загрузилась, показываю упрощённую:', err); }
+    render() { return this.state.failed ? html`<${Car} />` : this.props.children; }
+  }
+
+  // Запасной вариант: стилизованный автомобиль из примитивов
+  function Car() {
+    const car = useRef(), wheels = useRef([]);
+    useSway(car);
+    useEffect(markReady, []);
+    useFrame((_, dt) => { for (const w of wheels.current) if (w) w.rotation.x -= SPEED * dt / 0.36; });
+    const wheelPos = [[-0.8, 1.4], [0.8, 1.4], [-0.8, -1.4], [0.8, -1.4]];
+    return html`<group ref=${car} position=${[LANE, 0, 0]}>
+      <${RoundedBox} args=${[1.9, 0.5, 4.4]} radius=${0.2} smoothness=${4} position-y=${0.62}>
+        <meshPhysicalMaterial color="#f4f4f2" metalness=${0.25} roughness=${0.2} clearcoat=${1} clearcoatRoughness=${0.05} />
+      <//>
+      <${RoundedBox} args=${[1.62, 0.52, 2.3]} radius=${0.22} smoothness=${4} position=${[0, 1.06, 0.25]}>
+        <meshPhysicalMaterial color="#040404" metalness=${1} roughness=${0.04} />
+      <//>
+      ${wheelPos.map(([x, z], i) => html`
+        <group key=${i} ref=${el => (wheels.current[i] = el)} position=${[x, 0.36, z]}>
+          <mesh rotation-z=${Math.PI / 2}><cylinderGeometry args=${[0.36, 0.36, 0.3, 32]} /><meshStandardMaterial color="#0a0a0a" roughness=${0.9} /></mesh>
+          <mesh rotation-z=${Math.PI / 2}><cylinderGeometry args=${[0.22, 0.22, 0.31, 6]} /><meshStandardMaterial color="#0c0c0c" metalness=${0.6} roughness=${0.35} /></mesh>
+        </group>`)}
+      ${[-0.58, 0.58].map(x => html`<mesh key=${x} position=${[x, 0.72, -2.2]} material=${mat.headlight}><boxGeometry args=${[0.5, 0.07, 0.04]} /></mesh>`)}
+      <mesh position=${[0, 0.8, -2.19]} material=${mat.headlight}><boxGeometry args=${[1.3, 0.02, 0.03]} /></mesh>
+      <mesh position=${[0, 0.78, 2.2]}><boxGeometry args=${[1.6, 0.05, 0.04]} /><meshBasicMaterial color="#ff2b2b" toneMapped=${false} /></mesh>
+      <${Headlamp} />
+      <${ContactShadows} position-y=${0.01} scale=${[3, 5.5]} blur=${2.5} far=${1} opacity=${0.85} resolution=${256} />
+    </group>`;
+  }
+
+  // Освещение для отражений: HDRI ночного города (огни в лаке) + «уличные» световые полосы сверху и по бокам.
+  // Lightformer'ы дают длинные чистые блики по кузову, как от фонарей над дорогой.
+  const Softboxes = () => html`
+    ${[-7, -1, 5].map(z => html`<${Lightformer} key=${z} form="rect" intensity=${3.5} color="#fff4e6" position=${[0, 6, z]} rotation-x=${Math.PI / 2} scale=${[10, 0.8, 1]} />`)}
+    <${Lightformer} form="rect" intensity=${1.6} color="#dfe8ff" position=${[-9, 2.5, 0]} rotation-y=${Math.PI / 2} scale=${[24, 1.5, 1]} />
+    <${Lightformer} form="rect" intensity=${2.2} color="#ffffff" position=${[9, 2.5, 0]} rotation-y=${-Math.PI / 2} scale=${[24, 1.5, 1]} />
+    <${Lightformer} form="ring" intensity=${3} position=${[6, 3, -10]} scale=${3} />`;
+  const EnvHDR = () => html`<${Environment} files=${HDR_URL} resolution=${256} frames=${1} environmentIntensity=${0.9}>${Softboxes()}<//>`;
+  const EnvBasic = () => html`<${Environment} resolution=${256} frames=${1}>${Softboxes()}<//>`;
+  const Env = () => html`<${Boundary} name="HDRI" fallback=${html`<${EnvBasic} />`}><${EnvHDR} /><//>`;
+
+  // Постобработка: мягкие тени в щелях и под машиной (N8AO), свечение фар и фонарей (Bloom),
+  // виньетка и «нейтральный» тонмаппинг — он не сереет белый лак, как ACES/AgX.
+  const Effects = () => mobile
+    ? html`<${EffectComposer} multisampling=${0}>
+        <${Bloom} mipmapBlur luminanceThreshold=${1} intensity=${0.7} radius=${0.7} />
+        <${Vignette} offset=${0.3} darkness=${0.6} />
+        <${ToneMapping} mode=${ToneMappingMode.NEUTRAL} />
+      <//>`
+    : html`<${EffectComposer} multisampling=${4}>
+        <${N8AO} halfRes aoRadius=${1.2} distanceFalloff=${0.8} intensity=${2.2} quality="medium" />
+        <${Bloom} mipmapBlur luminanceThreshold=${1} intensity=${0.8} radius=${0.72} />
+        <${Vignette} offset=${0.3} darkness=${0.6} />
+        <${ToneMapping} mode=${ToneMappingMode.NEUTRAL} />
+      <//>`;
+
+  // Камера: низкий ракурс ¾ сбоку (≈50° от носа) — так видны колёса и линия кузова, как на автофото.
+  // Мягкий параллакс за курсором, на узких экранах камера отъезжает дальше.
+  function Rig() {
+    const look = useMemo(() => new THREE.Vector3(), []), car = useMemo(() => new THREE.Vector3(), []);
+    const right = useMemo(() => new THREE.Vector3(), []), UP = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+    useFrame((s, dt) => {
+      const c = s.camera, aspect = s.size.width / s.size.height;
+      const narrow = mobile || aspect < 1.2;  // мобильная сцена почти квадратная
+      const k = narrow ? 1.4 : aspect < 1.4 ? 1.5 : 1.3;
+      const tx = LANE + 5.6 * k + pointer.x * 0.9, ty = (narrow ? 1.6 : 1.05) + pointer.y * 0.35, tz = -4.7 * k;
+      if (reduceMotion) c.position.set(tx, ty, tz);
+      else { c.position.x = damp(c.position.x, tx, 2.5, dt); c.position.y = damp(c.position.y, ty, 2.5, dt); c.position.z = damp(c.position.z, tz, 2.5, dt); }
+      // на десктопе машина смещена вправо (слева — текст): целимся левее неё вдоль экранной горизонтали
+      car.set(LANE, 0.55, 0);
+      right.subVectors(car, c.position).cross(UP).normalize();
+      look.copy(car).addScaledVector(right, narrow ? 0 : -1.7);
+      if (narrow) look.y += 1.55;             // на мобильном целимся выше — машина опускается к нижнему краю сцены, на плашку
+      c.lookAt(look);
+    });
+    return null;
+  }
+
+  function App({ active }) {
+    return html`<${Canvas}
+        dpr=${[1, mobile ? 1.5 : 1.75]}
+        frameloop=${reduceMotion ? 'demand' : active ? 'always' : 'never'}
+        camera=${{ position: [LANE + 5.6, 1.05, -4.7], fov: 32, near: 0.1, far: 80 }}
+        gl=${{ antialias: false, powerPreference: 'high-performance' }}
+        flat>
+      <color attach="background" args=${['#050505']} />
+      <fog attach="fog" args=${['#050505', 14, 44]} />
+      <ambientLight intensity=${0.05} />
+      <${Suspense} fallback=${null}>
+        <${Env} />
+        <${Road} />
+        <${CarBoundary}><${RealCar} /><//>
+      <//>
+      <${Scroller} count=${16} spacing=${6} render=${Dash} />
+      <${Scroller} count=${8} spacing=${12} render=${LampPair} />
+      <${Rig} />
+      <${Effects} />
+    <//>`;
+  }
+
+  const root = createRoot(mountEl);
+  let active = true;
+  const render = () => root.render(html`<${App} active=${active} />`);
+  setActive = v => { if (v !== active) { active = v; render(); } };
+  render();
+}
+</script>
+</body>
+</html>
